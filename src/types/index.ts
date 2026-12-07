@@ -1,4 +1,3 @@
-
 export type Priority = "low" | "normal" | "high";
 
 export type FilterStatus = "all" | "active" | "completed";
@@ -11,4 +10,3 @@ export interface Task {
   date?: string;
   isOverdue?: boolean;
 }
-

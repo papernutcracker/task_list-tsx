@@ -1,18 +1,15 @@
-// src/components/TaskForm.tsx
 import { useState, useRef, useEffect, type FormEvent } from "react";
+import { useAppDispatch } from "../store/hooks";
+import { addTask } from "../store/slices/tasksSlice";
 import type { Priority } from "../types";
 import styles from "./TaskForm.module.css";
 
-interface TaskFormProps {
-  onAddTask: (task: { text: string; priority: Priority; date: string }) => void;
-}
-
-export function TaskForm({ onAddTask }: TaskFormProps) {
+export function TaskForm() {
+  const dispatch = useAppDispatch();
   const [text, setText] = useState<string>("");
   const [priority, setPriority] = useState<Priority>("normal");
   const [date, setDate] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
-
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -28,17 +25,18 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
       return;
     }
 
-    onAddTask({
-      text: text.trim(),
-      priority,
-      date,
-    });
+    dispatch(
+      addTask({
+        text: text.trim(),
+        priority,
+        date,
+      }),
+    );
 
     setText("");
     setPriority("normal");
     setDate("");
     setError(null);
-
     inputRef.current?.focus();
   };
 
@@ -51,8 +49,8 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
           className={styles.input}
           placeholder="Що потрібно зробити?"
           value={text}
-          onChange={(e) => {
-            setText(e.target.value);
+          onChange={(event) => {
+            setText(event.target.value);
             if (error) setError(null);
           }}
           autoComplete="off"
@@ -69,7 +67,7 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
             id="priority-select"
             className={styles.select}
             value={priority}
-            onChange={(e) => setPriority(e.target.value as Priority)}
+            onChange={(event) => setPriority(event.target.value as Priority)}
           >
             <option value="low">🟢 Низький</option>
             <option value="normal">🟡 Звичайний</option>
@@ -86,7 +84,7 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
             type="date"
             className={styles.date}
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(event) => setDate(event.target.value)}
           />
         </div>
 

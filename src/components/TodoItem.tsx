@@ -1,11 +1,10 @@
-// src/components/TodoItem.tsx
+import { useAppDispatch } from "../store/hooks";
+import { deleteTask, toggleTask } from "../store/slices/tasksSlice";
 import type { Task, Priority } from "../types";
 import styles from "./TodoItem.module.css";
 
 interface TodoItemProps {
   task: Task;
-  onToggle: (id: Task["id"]) => void;
-  onDelete: (id: Task["id"]) => void;
 }
 
 const PRIORITY_LABELS: Record<Priority, string> = {
@@ -20,16 +19,12 @@ const PRIORITY_BADGE_CLASSES: Record<Priority, string> = {
   high: styles.badgeHigh,
 };
 
-function isDatePast(dateStr?: string): boolean {
-  if (!dateStr) return false;
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  return dateStr < today;
-}
+const TODAY_STRING = new Date().toISOString().slice(0, 10);
 
-export function TodoItem({ task, onToggle, onDelete }: TodoItemProps) {
+export function TodoItem({ task }: TodoItemProps) {
+  const dispatch = useAppDispatch();
   const isOverdue = Boolean(
-    !task.completed && (task.isOverdue || isDatePast(task.date))
+    !task.completed && (task.isOverdue || (task.date && task.date < TODAY_STRING)),
   );
 
   const itemClasses = [
@@ -45,29 +40,28 @@ export function TodoItem({ task, onToggle, onDelete }: TodoItemProps) {
     <li className={itemClasses}>
       <label
         className={styles.checkboxLabel}
-        title={task.completed ? "Виконано" : "Позначити як виконане"}
+        title={task.completed ? "Позначити як невиконане" : "Позначити як виконане"}
       >
         <input
           type="checkbox"
           className={styles.checkbox}
           checked={task.completed}
-          onChange={() => onToggle(task.id)}
+          aria-label={`Позначити "${task.text}" як ${
+            task.completed ? "невиконане" : "виконане"
+          }`}
+          onChange={() => dispatch(toggleTask(task.id))}
         />
       </label>
 
       <div className={styles.content}>
         <p className={styles.text}>{task.text}</p>
         <div className={styles.meta}>
-          <span
-            className={`${styles.badge} ${PRIORITY_BADGE_CLASSES[task.priority]}`}
-          >
+          <span className={`${styles.badge} ${PRIORITY_BADGE_CLASSES[task.priority]}`}>
             {PRIORITY_LABELS[task.priority]}
           </span>
           {task.date && (
             <span
-              className={`${styles.date} ${
-                isOverdue ? styles.dateOverdue : ""
-              }`}
+              className={`${styles.date} ${isOverdue ? styles.dateOverdue : ""}`}
             >
               📅 {task.date}
               {isOverdue && (
@@ -82,7 +76,8 @@ export function TodoItem({ task, onToggle, onDelete }: TodoItemProps) {
         type="button"
         className={styles.deleteBtn}
         title="Видалити завдання"
-        onClick={() => onDelete(task.id)}
+        aria-label={`Видалити завдання "${task.text}"`}
+        onClick={() => dispatch(deleteTask(task.id))}
       >
         🗑️
       </button>
